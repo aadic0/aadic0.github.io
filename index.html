@@ -59,6 +59,8 @@
     .vi-header{background:#dde3ea; border:1px solid var(--panel-border); padding:6px 8px; border-radius:6px; margin-bottom:8px}
     .vi-footer{background:#dde3ea; border:1px solid var(--panel-border); padding:6px 8px; border-radius:6px; margin-top:8px; font-size:13px; color:var(--muted)}
     .hl{background:#fff2a8}
+    #input{display:inline-block;min-width:1ch;max-width:100%;overflow-wrap:anywhere}
+    @media(max-width:600px){.wrap{margin:12px auto;padding:0 8px}.screen{padding:12px;min-height:55vh;max-height:65vh}.hint{line-height:1.8}.line{overflow-wrap:anywhere}}
   </style>
 </head>
 <body>
@@ -73,59 +75,32 @@
     <div class="hint">Type <span class="kbd">help</span>. ↑/↓ for history, <span class="kbd">Tab</span> to autocomplete. In <span class="kbd">vi</span>: <span class="kbd">j</span>/<span class="kbd">k</span> scroll, <span class="kbd">g g</span> top, <span class="kbd">G</span> bottom, <span class="kbd">/</span> search, <span class="kbd">n</span>/<span class="kbd">N</span> next/prev, <span class="kbd">:q</span> quit.</div>
   </div>
 
+  <script src="fs.js"></script>
   <script>
-  // --- Faux filesystem + router (Markdown-aware) ---------------------------
-  const FS = {
-    name: '/', type: 'dir', children: [
-      { name: 'Home', type: 'dir', children: [
-        { name: 'welcome.txt', type: 'file', href: 'posts/welcome.txt' }
-      ]},
-      { name: 'About', type: 'dir', children: [
-        { name: 'about.txt', type: 'file', content: `I'm a software developer focused on low-level systems, DB engine internals, and XR.\n- IBM Db2 intern (C++)\n- UCalgary Mixed Reality — VP, software\n- Interests: OS, embedded, HPC\nLinks: https://github.com/aadic0  https://www.linkedin.com/in/aadichauhan/` },
-        { name: 'skills.txt', type: 'file', content: `C, C++, Python, JS; PIC24F; Unity (Quest 3); Docker, Jenkins; SQL.` }
-      ]},
-      { name: 'Projects', type: 'dir', children: [
-        { name: 'Custom_kernel', type: 'file', content: `Custom kernel playground\nWhat: Hobby kernel experiments (paging, syscalls, scheduler).\nRepo: https://github.com/REPO_PLACEHOLDER` },
-        { name: 'AR_headset', type: 'file', content: `AR Headset\nLattePanda + Leap Motion; world-locked windows.\nRepo: https://github.com/REPO_PLACEHOLDER` }
-      ]},
-      { name: 'Blog', type: 'dir', children: [
-        { name: 'hello-terminal.md', type: 'file', href: 'posts/hello-terminal.md' },
-        { name: 'perf-notes.md', type: 'file', href: 'posts/perf-notes.md' }
-      ]},
-      { name: 'Resume.pdf', type: 'file', href: 'resume.pdf', content: 'Open resume link: ./resume.pdf' },
-      { name: 'Contact', type: 'dir', children: [
-        { name: 'email.txt', type: 'file', content: `Email: aadityasinh.chauhan@ucalgary.ca` },
-        { name: 'Github.txt', type: 'file', content: `GitHub: https://github.com/aadic0` },
-        { name: 'Linkedin.txt', type: 'file', content: `LinkedIn: https://www.linkedin.com/in/aadi-chauhan/` }
-      ]}
-    ]
-  };
-
   const screen = document.getElementById('screen');
-  window.addEventListener('focus',()=>{if(state.mode==='shell')focusLatestInput();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.mode==='shell')focusLatestInput();});screen.addEventListener('mousedown',()=>{if(state.mode==='shell')focusLatestInput();});
-  document.addEventListener('visibilitychange', ()=> { if(!document.hidden && state.mode==='shell') focusLatestInput(); });
-  screen.addEventListener('mousedown', (e)=> { if(state.mode==='shell') focusLatestInput(); });
-
   const state = {
     cwd: [FS], history: [], histIdx: -1,
-    mode: 'shell', vi: { buffer:null, isMarkdown:false, search:'', marks:{} }
+    mode: 'shell'
   };
   const username='guest', hostname='aadi';
+  window.addEventListener('focus',()=>focusLatestInput());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)focusLatestInput();});
+  screen.addEventListener('click',(e)=>{if(!e.target.closest('a')&&!window.getSelection()?.toString())focusLatestInput();});
+  window.addEventListener('pageshow',()=>{
+    if(!document.getElementById('input'))newInputLine();
+    else focusLatestInput();
+  });
 
   // Utilities; i dont care that making all my helper functions one line is a bad development choice, this shit looks cool as hell
   function prompt(){ return `<span class="prompt">${username}@${hostname}</span>:<span class="path">${getCwdPath()}</span>$`; }
   function getCwdPath(){ const names = state.cwd.map(n=>n.name).filter((_,i)=>i>0); return `~/${names.join('/')}`.replace(/\/+$/, ''); }
-  function findChild(dir,name){ return (dir.children||[]).find(c=>c.name.toLowerCase()===name.toLowerCase()); }
   function list(dir){ return (dir.children||[]).map(c=> c.type==='dir'?`<span class="dir">${c.name}</span>`:`<span class="file">${c.name}</span>`).join('  '); }
   function printLine(html){ const el=document.createElement('div'); el.className='line'; el.innerHTML=html; screen.appendChild(el); screen.scrollTop=screen.scrollHeight; }
   function printBlock(text){ text.split('\n').forEach(l=>printLine(l)); }
-  function newInputLine(){ finalizeCurrentInput(); const row=document.createElement('div'); row.className='line'; row.innerHTML=`${prompt()} <span id="input" contenteditable spellcheck="false" aria-label="terminal input"></span><span class="caret" aria-hidden="true"></span>`; screen.appendChild(row); placeCaretAtEnd(document.getElementById('input')); screen.scrollTop=screen.scrollHeight; }
+  function newInputLine(){ finalizeCurrentInput(); const row=document.createElement('div'); row.className='line'; row.innerHTML=`${prompt()} <span id="input" contenteditable="plaintext-only" spellcheck="false" inputmode="text" autocapitalize="none" autocorrect="off" aria-label="terminal input"></span><span class="caret" aria-hidden="true"></span>`; screen.appendChild(row); placeCaretAtEnd(document.getElementById('input')); screen.scrollTop=screen.scrollHeight; }
   function finalizeCurrentInput(){ const prev = document.getElementById('input'); if(prev){ prev.removeAttribute('id'); prev.setAttribute('contenteditable','false'); const caret = prev.nextElementSibling; if(caret && caret.classList.contains('caret')) caret.remove();}}
   function placeCaretAtEnd(el){ el?.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(false); const s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
-  function resolvePathTokensFrom(startStack,tokens){ let stack=[...startStack]; for(const tok of tokens){ if(tok==='.'||tok==='') continue; if(tok==='..'){ if(stack.length>1) stack.pop(); continue; } const cur=stack[stack.length-1]; const child=findChild(cur,tok); if(!child) return {ok:false,stack,missing:tok}; stack.push(child);} return {ok:true,stack}; }
   function extractFirstUrl(text){ const re = /https?:\/\/[^\s)"'>]+/; const m = re.exec(text||''); return m?m[0]:null; }
-  function renderViCmdLine(){ const row = document.createElement('div'); row.className = 'line'; row.innerHTML = `:<span id="vi-cmd" contenteditable spellcheck="false" aria-label="vi command"></span><span class="caret" aria-hidden="true"></span>`; screen.appendChild(row); placeCaretAtEnd(document.getElementById('vi-cmd')); screen.scrollTop = screen.scrollHeight; }
-  function isBinaryByExt(name){ return /\.(pdf|png|jpe?g|gif|webp|zip)$/i.test(name); } // I added a bunch more extensions for the future, most of these are unused :P
   function isPrintableKey(e){ return e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey; }
   function focusLatestInput(insertChar){const el=document.getElementById('input');if(!el)return false;if(document.activeElement!==el)placeCaretAtEnd(el);if(insertChar){el.textContent+=insertChar;placeCaretAtEnd(el);}return true;}
 
@@ -135,14 +110,12 @@
     const [base, ...restRaw] = cmd.trim().split(/\s+/); const rest = restRaw.join(' ');
     if(!base){ newInputLine(); return; }
     switch(base){
-      case 'help':
-        case 'help':printBlock(`Available commands:\n  ls                List items\n  cd &lt;dir&gt;          Change directory (.. & absolute names supported)\n  vi &lt;file&gt;         View file content (Markdown supported)\n  clear             Clear the screen\n  open &lt;file|url&gt;   Open first URL in the file or a given URL\n  pwd               Print working directory\n  test              Run built-in checks`);break;
-        break;
+      case 'help':printBlock(`Available commands:\n  ls                List items\n  cd &lt;dir&gt;          Change directory (.. & absolute names supported)\n  vi &lt;file&gt;         View file content (Markdown supported)\n  clear             Clear the screen\n  open &lt;file|url&gt;   Open first URL in the file or a given URL\n  pwd               Print working directory\n  test              Run built-in checks`);break;
       case 'ls': printLine(list(state.cwd.at(-1))); break;
       case 'pwd': printLine(getCwdPath()); break;
       case 'clear': screen.innerHTML=''; break;
       case 'cd': {
-        if(!rest){ state.cwd=[FS]; break; }
+        if(!rest){ state.cwd=[FS]; location.hash=''; break; }
         const parts=rest.split('/').filter(Boolean);
         const start=(state.cwd.length===1||/^[A-Za-z]/.test(parts[0]))?[FS]:[...state.cwd];
         const resolved=resolvePathTokensFrom(start,parts);
@@ -170,7 +143,7 @@
 
         if(node?.type==='file'){
             const url = node.href || extractFirstUrl(node.content);
-            if(url){ window.open(url,'_blank','noopener'); printLine(`Opened: ${url}`); }
+            if(url){ window.open(url,'_blank','noopener'); printLine(`Opened: ${escapeHtml(url)}`); }
             else { printLine(`<span class="error">open: no URL in file</span>`); }
         } else {
             printLine(`<span class="error">open: not a file or URL</span>`);
@@ -178,48 +151,12 @@
         break; }
 
       case 'test': runTests(); break;
-      default: printLine(`<span class="error">Command not found:</span> ${base}. Type <span class="file">help</span>.`);
+      default: printLine(`<span class="error">Command not found:</span> ${escapeHtml(base)}. Type <span class="file">help</span>.`);
     }
     newInputLine();
   }
 
-  // vi pager (Markdown-aware)
-  // async function openVi(arg){
-  //   if(!arg){ printLine(`<span class="error">vi: file name required</span>`); newInputLine(); return; }
-
-  //   // Resolve path: default relative; absolute only for ~/ or /
-  //   let startStack = [...state.cwd];
-  //   let pathArg = arg.trim();
-  //   if (pathArg.startsWith('~/') || pathArg.startsWith('/')) {
-  //       startStack = [FS];
-  //       pathArg = pathArg.replace(/^~?\//,'');
-  //   }
-
-  //   const parts = pathArg.split('/').filter(Boolean);
-  //   const resolved = resolvePathTokensFrom(startStack, parts);
-  //   const node = resolved.ok ? resolved.stack.at(-1) : null;
-
-  //   if(!node){ printLine(`<span class="error">vi: ${arg}: No such file</span>`); newInputLine(); return; }
-  //   if(node.type==='dir'){ printLine(`<span class="error">vi: ${arg}: Is a directory</span>`); newInputLine(); return; }
-
-  //   let content=''; let isMarkdown=false;
-  //   if(node.href && !isBinaryByExt(node.name)){
-  //     try {
-  //       const res = await fetch(node.href);
-  //       content = await res.text();
-  //       isMarkdown = /\.md$/i.test(node.name) || /markdown|md/.test(res.headers.get('content-type')||'');
-  //     } catch {
-  //       content = `Failed to load ${node.href}`;
-  //     }
-  //   } else {
-  //     // For binaries (e.g., .pdf) or files without href, just display a link or inline text
-  //     content = node.content || (node.href ? `Open link: ${node.href}` : '');
-  //     isMarkdown = /\.md$/i.test(node.name);
-  //   }
-
-  //   state.mode='vi'; state.vi.buffer = { name: node.name, raw: content, isMarkdown };
-  //   renderVi();
-  // }
+  // Open the separate vi page
   async function openVi(arg){
     if(!arg){ printLine(`<span class="error">vi: file name required</span>`); newInputLine(); return; }
 
@@ -235,108 +172,17 @@
     const resolved = resolvePathTokensFrom(startStack, parts);
     const node = resolved.ok ? resolved.stack.at(-1) : null;
 
-    if(!node){ printLine(`<span class="error">vi: ${arg}: No such file</span>`); newInputLine(); return; }
-    if(node.type==='dir'){ printLine(`<span class="error">vi: ${arg}: Is a directory</span>`); newInputLine(); return; }
+    if(!node){ printLine(`<span class="error">vi: ${escapeHtml(arg)}: No such file</span>`); newInputLine(); return; }
+    if(node.type==='dir'){ printLine(`<span class="error">vi: ${escapeHtml(arg)}: Is a directory</span>`); newInputLine(); return; }
 
     // Compute an absolute, ~-less path for the viewer page
     const abs = resolved.stack.map(n => n.name).slice(1).join('/'); // e.g., "Home/welcome.txt"
-    location.href = `vi.html?p=${encodeURIComponent(abs)}`;
+    location.href = `vi.html?p=${encodeURIComponent(abs)}&from=${encodeURIComponent(state.cwd.slice(1).map(n=>n.name).join('/'))}`;
   }
-
-  function mdToHtml(md){
-    // very tiny markdown renderer (headings, code, bold/italic, links, lists)
-    let html = md
-      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    // code fences
-    html = html.replace(/```([\s\S]*?)```/g, (m,code)=>`<pre><code>${code}</code></pre>`);
-    // headings
-    html = html.replace(/^######\s?(.*)$/gm,'<h6>$1</h6>')
-               .replace(/^#####\s?(.*)$/gm,'<h5>$1</h5>')
-               .replace(/^####\s?(.*)$/gm,'<h4>$1</h4>')
-               .replace(/^###\s?(.*)$/gm,'<h3>$1</h3>')
-               .replace(/^##\s?(.*)$/gm,'<h2>$1</h2>')
-               .replace(/^#\s?(.*)$/gm,'<h1>$1</h1>');
-    // bold/italic
-    html = html.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
-               .replace(/\*(.*?)\*/g,'<em>$1</em>')
-               .replace(/`([^`]+)`/g,'<code>$1</code>');
-    // links
-    html = html.replace(/\[(.*?)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1<\/a>');
-    // lists
-    html = html.replace(/^\s*\*\s+(.*)$/gm,'<li>$1</li>');
-    html = html.replace(/(<li>[^<]*<\/li>\n?)+/g, m=>`<ul>${m}</ul>`);
-    // paragraphs
-    html = html.replace(/^(?!<h\d|<ul>|<pre>|<li>|<\/li>|<\/ul>|<p>|<\/p>)(.+)$/gm,'<p>$1</p>');
-    return html;
-  }
-
-  function renderVi(){
-    const { name, raw, isMarkdown } = state.vi.buffer;
-    printLine(`<div class='vi-header'>~ ${name} <span style='color:var(--ansi-yellow)'>readonly</span></div>`);
-    const container = document.createElement('div'); container.className='line';
-    container.innerHTML = isMarkdown ? mdToHtml(raw) : raw.replace(/\n/g,'<br>');
-    container.id = 'vi-content'; screen.appendChild(container);
-    printLine(`<div class='vi-footer'>:q to quit — <span class='kbd'>j/k</span> scroll, <span class='kbd'>PgUp/PgDn</span>, <span class='kbd'>g g</span>/<span class='kbd'>G</span>, <span class='kbd'>/</span>search</div>`);
-    screen.scrollTop = 0;
-  }
-
-  function quitVi(){ state.mode='shell'; state.vi.buffer=null; printLine(""); newInputLine(); }
 
   // Input & keybinds
   document.addEventListener('keydown',(e)=>{
     const input=document.getElementById('input');
-    if(state.mode==='vi'){
-      // navigation keys
-      if(['j','k','g','G','/','n','N'].includes(e.key) || e.key==='PageDown' || e.key==='PageUp'){
-        e.preventDefault();
-        const step = 24; // px per j/k
-        switch(e.key){
-          case 'j': screen.scrollTop = Math.min(screen.scrollTop + step, screen.scrollHeight); break;
-          case 'k': screen.scrollTop = Math.max(screen.scrollTop - step, 0); break;
-          case 'PageDown': screen.scrollTop = Math.min(screen.scrollTop + screen.clientHeight*0.9, screen.scrollHeight); break;
-          case 'PageUp': screen.scrollTop = Math.max(screen.scrollTop - screen.clientHeight*0.9, 0); break;
-          case 'g':
-            if(state._gSeen){ screen.scrollTop = 0; state._gSeen=false; }
-            else { state._gSeen=true; setTimeout(()=>state._gSeen=false,400); }
-            break;
-          case 'G': screen.scrollTop = screen.scrollHeight; break;
-          case '/':
-            const q = prompt('Search');
-            if(q){ state.vi.search=q; highlightSearch(q); findNext(true); }
-            break;
-          case 'n': findNext(true); break;
-          case 'N': findNext(false); break;
-        }
-        return;
-      }
-      if(e.key===':'){ e.preventDefault(); state.mode='vi-cmd'; renderViCmdLine(); return; }
-      return; // ignore other keys in vi
-    }
-
-    // vi command mode
-    if(state.mode==='vi-cmd'){
-    if(e.key==='Enter'){
-        e.preventDefault();
-        const cmdEl = document.getElementById('vi-cmd');
-        const raw = (cmdEl?.textContent || '').trim();
-
-        if(cmdEl){
-        cmdEl.removeAttribute('id');
-        cmdEl.setAttribute('contenteditable','false');
-        const caret = cmdEl.nextElementSibling;
-        if(caret && caret.classList.contains('caret')) caret.remove();
-        }
-
-        if(raw === 'q' || raw === 'q!'){
-        quitVi(); // exits vi and prints a shell prompt
-        } else {
-        printLine(`<span class='error'>:${raw} not recognized (use :q)</span>`);
-        state.mode = 'vi'; // stay in vi, do NOT create a shell prompt
-        }
-    }
-    return;
-    }
-
     // If we lost focus (active element isn't the input), refocus and don't lose the first char
     if(state.mode==='shell' && input && document.activeElement !== input){
       if(isPrintableKey(e)){
@@ -369,37 +215,12 @@
     if(e.key==='Enter'){
     e.preventDefault();
     const raw = input.textContent.trim();
-    input.removeAttribute('id');
-    const caret = input.nextElementSibling;
-    if(caret && caret.classList.contains('caret')) caret.remove();
+    finalizeCurrentInput();
     if(raw){ state.history.push(raw); state.histIdx = state.history.length; }
     handleShell(raw);
     }
 
   });
-
-  function highlightSearch(q){
-    const cont=document.getElementById('vi-content'); if(!cont) return;
-    // remove old highlights
-    cont.querySelectorAll('.hl').forEach(n=>{ const t=n.textContent; n.replaceWith(document.createTextNode(t)); });
-    if(!q) return;
-    const walk=(node)=>{
-      if(node.nodeType===3){
-        const idx=node.data.toLowerCase().indexOf(q.toLowerCase());
-        if(idx>-1){ const span=document.createElement('span'); span.className='hl'; const before=node.splitText(idx); before.splitText(q.length); span.textContent=before.data; before.replaceWith(span); }
-      } else if(node.nodeType===1){ Array.from(node.childNodes).forEach(walk); }
-    };
-    walk(cont);
-  }
-  function findNext(forward=true){
-    const cont=document.getElementById('vi-content'); if(!cont||!state.vi.search) return;
-    const matches=Array.from(cont.querySelectorAll('.hl'));
-    if(!matches.length) return;
-    state.vi._cursor = (state.vi._cursor ?? (forward? -1 : matches.length)) + (forward?1:-1);
-    if(state.vi._cursor<0) state.vi._cursor=matches.length-1;
-    if(state.vi._cursor>=matches.length) state.vi._cursor=0;
-    const el=matches[state.vi._cursor]; el.scrollIntoView({block:'center'});
-  }
 
   // Basic runtime tests to catch regex/behavior regressions
   function runTests(){
@@ -436,6 +257,11 @@
     pass('isPrintableKey false', isPrintableKey({key:'ArrowLeft', ctrlKey:false, metaKey:false, altKey:false}) === false);
 
 
+    pass('relative file path',resolvePathTokensFrom([FS,findChild(FS,'Home')],['welcome.txt']).ok);
+    pass('file cannot be directory',!resolvePathTokensFrom([FS],['Resume.pdf','..']).ok);
+    pass('dirty quit warns',viCommand('q',true,false)==='warn');
+    pass('force quit',viCommand('q!',true,false)==='quit');
+    pass('safe HTML',escapeHtml('<img>')==='&lt;img&gt;');
     // Printing
     printLine('<strong>Running tests…</strong>');
     results.forEach((r,i)=> printLine(`${r.ok? '✅':'❌'} Test ${i+1}: ${r.name}${r.detail? ' — '+r.detail:''}`));
@@ -448,7 +274,7 @@
   function boot(){
     printLine(`Aadi Terminal Web Portfolio v0.2`);
     printLine(`Type 'help' to get started.`);
-    const hash=decodeURIComponent(location.hash.slice(1));
+    let hash=''; try{hash=decodeURIComponent(location.hash.slice(1));}catch{}
     if(hash){ const parts=hash.split('/').filter(Boolean); const resolved=resolvePathTokensFrom([FS],parts); if(resolved.ok && resolved.stack.at(-1).type==='dir'){ state.cwd=resolved.stack; } }
     newInputLine();
   }
