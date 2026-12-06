@@ -1,0 +1,3 @@
+Languages: C++, C, Python, Go, Bash, Perl, C#, Java, JavaScript, SQL, x86 and RISC-V assembly.
+Systems: Linux, AIX, multithreading, database engines.
+Tools: GDB, dbx, CMake, Git, IBM Db2, AWS SDK for C++, Azure SDK for C++.

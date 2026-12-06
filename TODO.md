@@ -5,13 +5,13 @@
 - [x] Restore missing vi page and shared filesystem.
 - [x] Add browser regression tests for desktop Chromium, Android emulation and iPhone WebKit emulation.
 - [ ] Verify mobile virtual keyboard, focus, selection, and downloads on physical Android/iOS.
-- [ ] Finish missing Markdown posts (currently placeholders in filesystem).
+- [x] Restore linked Markdown files; performance notes are a placeholder for future articles.
 - [ ] Preserve command history and scrollback after cold navigation/back.
 - [ ] Verify :wq download and browser-local persistence; add further command tests.
 
 ## P1 — Portfolio content
-- [ ] Update welcome, About, IBM internship, skills and contact details.
-- [ ] Add VectorQuery, SQL benchmarking and AR gesture recognition project pages.
+- [x] Update welcome, About, IBM internship, skills and contact details.
+- [x] Add VectorQuery, SQL benchmarking and AR gesture recognition project pages.
 - [ ] Verify project links and replace placeholders.
 - [ ] Publish first technical blog post.
 

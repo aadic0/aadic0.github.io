@@ -60,6 +60,32 @@ def checks(page, mobile):
     command(page, "vi welcome.txt")
     expect(page.locator("#vi-content")).to_contain_text("Hi, I'm Aadi.")
     assert "test edit" not in page.locator("#vi-content").inner_text()
+    # Saving must download a text file and persist it locally.
+    if mobile:
+        page.locator('[data-key="i"]').tap()
+    else:
+        page.keyboard.press("i")
+    page.locator("#editor").fill("saved local edit")
+    if mobile:
+        page.locator('[data-key="Escape"]').tap()
+        with page.expect_download() as downloaded:
+            page.locator('[data-key=":wq"]').tap()
+    else:
+        page.keyboard.press("Escape")
+        page.keyboard.press(":")
+        page.locator("#vi-cmd").fill("wq")
+        with page.expect_download() as downloaded:
+            page.locator("#vi-cmd").press("Enter")
+    assert downloaded.value.suggested_filename == "welcome.txt"
+    page.wait_for_url("**/#Home")
+    command(page, "vi welcome.txt")
+    expect(page.locator("#vi-content")).to_have_text("saved local edit")
+    page.goto(base + "vi.html?p=Resume.pdf")
+    expect(page.locator("#vi-content a")).to_have_attribute("href", "resume.pdf")
+    assert page.request.get(base + "resume.pdf").ok
+    page.goto(base + "vi.html?p=Blog%2Fhello-terminal.md")
+    expect(page.locator("#status")).to_contain_text("NORMAL")
+    expect(page.locator("#vi-content h1")).to_have_text("Terminal portfolio")
     assert not errors, errors
 
 with sync_playwright() as p:

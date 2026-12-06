@@ -4,12 +4,14 @@ const FS = {
         { name: 'welcome.txt', type: 'file', href: 'posts/welcome.txt' }
       ]},
       { name: 'About', type: 'dir', children: [
-        { name: 'about.txt', type: 'file', content: `I'm a software developer focused on low-level systems, DB engine internals, and XR.\n- IBM Db2 intern (C++)\n- UCalgary Mixed Reality — VP, software\n- Interests: OS, embedded, HPC\nLinks: https://github.com/aadic0  https://www.linkedin.com/in/aadichauhan/` },
-        { name: 'skills.txt', type: 'file', content: `C, C++, Python, JS; PIC24F; Unity (Quest 3); Docker, Jenkins; SQL.` }
+        { name: 'about.txt', type: 'file', href: 'posts/about.txt' },
+        { name: 'skills.txt', type: 'file', href: 'posts/skills.txt' },
+        { name: 'experience.md', type: 'file', href: 'posts/experience.md' }
       ]},
       { name: 'Projects', type: 'dir', children: [
-        { name: 'Custom_kernel', type: 'file', content: `Custom kernel playground\nWhat: Hobby kernel experiments (paging, syscalls, scheduler).\nRepo: https://github.com/REPO_PLACEHOLDER` },
-        { name: 'AR_headset', type: 'file', content: `AR Headset\nLattePanda + Leap Motion; world-locked windows.\nRepo: https://github.com/REPO_PLACEHOLDER` }
+        { name: 'VectorQuery.md', type: 'file', href: 'posts/vector-query.md', url: 'https://github.com/aadic0/vector-query' },
+        { name: 'SQL_performance.md', type: 'file', href: 'posts/sql-performance.md' },
+        { name: 'AR_gesture_recognition.md', type: 'file', href: 'posts/ar-gesture-recognition.md' }
       ]},
       { name: 'Blog', type: 'dir', children: [
         { name: 'hello-terminal.md', type: 'file', href: 'posts/hello-terminal.md' },
@@ -17,7 +19,7 @@ const FS = {
       ]},
       { name: 'Resume.pdf', type: 'file', href: 'resume.pdf', content: 'Open resume link: ./resume.pdf' },
       { name: 'Contact', type: 'dir', children: [
-        { name: 'email.txt', type: 'file', content: `Email: aadityasinh.chauhan@ucalgary.ca` },
+        { name: 'email.txt', type: 'file', content: `Email: aadichauhan321@gmail.com` },
         { name: 'Github.txt', type: 'file', content: `GitHub: https://github.com/aadic0` },
         { name: 'Linkedin.txt', type: 'file', content: `LinkedIn: https://www.linkedin.com/in/aadi-chauhan/` }
       ]}
