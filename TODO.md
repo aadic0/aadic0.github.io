@@ -17,7 +17,8 @@
 
 ## P2 — Terminal improvements
 - [x] Add keyboard-accessible recruiter shortcuts for experience, projects, resume and contact.
-- [ ] Improve block cursor, history draft, autocomplete and mobile input.
+- [x] Restore history draft and add command/path-aware Tab completion.
+- [ ] Improve block cursor and mobile input.
 - [ ] Add cat, tree, whoami, history, and man; retain existing cd shortcuts.
 - [ ] Add vi undo and better search, improve status and accessibility.
 - [ ] Extract shared CSS and shell JS; maintain small helper one-liners.

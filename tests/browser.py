@@ -27,6 +27,17 @@ def checks(page, mobile):
     expect(page.locator("#screen")).to_contain_text("Projects")
     assert page.locator(".caret").count() == 1
     assert page.locator("[contenteditable]:not([contenteditable=false])").count() == 1
+    page.locator("#input").fill("vi Pro")
+    page.locator("#input").press("Tab")
+    expect(page.locator("#input")).to_have_text("vi Projects/")
+    page.locator("#input").fill("vi Projects/Vec")
+    page.locator("#input").press("Tab")
+    expect(page.locator("#input")).to_have_text("vi Projects/VectorQuery.md")
+    page.locator("#input").fill("draft")
+    page.locator("#input").press("ArrowUp")
+    expect(page.locator("#input")).to_have_text("ls")
+    page.locator("#input").press("ArrowDown")
+    expect(page.locator("#input")).to_have_text("draft")
     command(page, "cd Home")
     command(page, "vi welcome.txt")
     page.wait_for_url("**/vi.html?*")
