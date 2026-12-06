@@ -1,13 +1,13 @@
 # Portfolio roadmap
 
 ## P0 — Stability and mobile
-- [ ] Replace resume.pdf with December 2026 resume (exact uploaded binary).
+- [x] Resume replaced by repository owner on Dec 6; leave PDF untouched.
 - [x] Restore missing vi page and shared filesystem.
 - [x] Add browser regression tests for desktop Chromium, Android emulation and iPhone WebKit emulation.
 - [ ] Verify mobile virtual keyboard, focus, selection, and downloads on physical Android/iOS.
 - [x] Restore linked Markdown files; performance notes are a placeholder for future articles.
-- [ ] Preserve command history and scrollback after cold navigation/back.
-- [ ] Verify :wq download and browser-local persistence; add further command tests.
+- [x] Preserve tab-local command history and plain-text scrollback across viewer navigation and reload (bounded storage).
+- [x] Verify :wq download and browser-local persistence in desktop/mobile regression suite.
 
 ## P1 — Portfolio content
 - [x] Update welcome, About, IBM internship, skills and contact details.
