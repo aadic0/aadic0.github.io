@@ -57,6 +57,11 @@ def checks(page, mobile):
         page.locator("#vi-cmd").press("Enter")
     page.wait_for_url("**/#Home")
     page.locator("#input").wait_for()
+    expect(page.locator("#screen")).to_contain_text("15/15 passed")
+    page.locator("#input").press("ArrowUp")
+    expect(page.locator("#input")).to_have_text("vi welcome.txt")
+    page.reload()
+    expect(page.locator("#screen")).to_contain_text("15/15 passed")
     command(page, "vi welcome.txt")
     expect(page.locator("#vi-content")).to_contain_text("Hi, I'm Aadi.")
     assert "test edit" not in page.locator("#vi-content").inner_text()
@@ -86,6 +91,10 @@ def checks(page, mobile):
     page.goto(base + "vi.html?p=Blog%2Fhello-terminal.md")
     expect(page.locator("#status")).to_contain_text("NORMAL")
     expect(page.locator("#vi-content h1")).to_have_text("Terminal portfolio")
+    page.goto(base)
+    command(page, "clear")
+    page.reload()
+    assert "15/15 passed" not in page.locator("#screen").inner_text()
     assert not errors, errors
 
 with sync_playwright() as p:

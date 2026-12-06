@@ -106,6 +106,32 @@
   function focusLatestInput(insertChar){const el=document.getElementById('input');if(!el)return false;if(document.activeElement!==el)placeCaretAtEnd(el);if(insertChar){el.textContent+=insertChar;placeCaretAtEnd(el);}return true;}
 
 
+  // Tab-local session state. Store plain text only, never executable markup.
+  const sessionKey = 'terminal-session-v1';
+  function saveSession(){
+    try {
+      const lines = Array.from(screen.querySelectorAll('.line'))
+        .filter(row => !row.querySelector('#input'))
+        .slice(-200).map(row => row.textContent.slice(0, 4000));
+      sessionStorage.setItem(sessionKey, JSON.stringify({
+        history: state.history.slice(-100), lines
+      }));
+    } catch {}
+  }
+  function restoreSession(){
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(sessionKey));
+      if (!saved || !Array.isArray(saved.history) || !Array.isArray(saved.lines)) return false;
+      state.history = saved.history.filter(value => typeof value === 'string').slice(-100);
+      state.histIdx = state.history.length;
+      for (const line of saved.lines.slice(-200)) {
+        if (typeof line === 'string') printLine(escapeHtml(line.slice(0, 4000)));
+      }
+      return screen.childElementCount > 0;
+    } catch { return false; }
+  }
+  window.addEventListener('pagehide', saveSession);
+
   // Shell
   function handleShell(cmd){
     const [base, ...restRaw] = cmd.trim().split(/\s+/); const rest = restRaw.join(' ');
@@ -217,8 +243,9 @@
     e.preventDefault();
     const raw = input.textContent.trim();
     finalizeCurrentInput();
-    if(raw){ state.history.push(raw); state.histIdx = state.history.length; }
+    if(raw){ state.history.push(raw); state.history = state.history.slice(-100); state.histIdx = state.history.length; }
     handleShell(raw);
+    saveSession();
     }
 
   });
@@ -273,8 +300,10 @@
 
   // boot
   function boot(){
-    printLine(`Aadi Terminal Web Portfolio v0.2`);
-    printLine(`Type 'help' to get started.`);
+    if (!restoreSession()) {
+      printLine(`Aadi Terminal Web Portfolio v0.2`);
+      printLine(`Type 'help' to get started.`);
+    }
     let hash=''; try{hash=decodeURIComponent(location.hash.slice(1));}catch{}
     if(hash){ const parts=hash.split('/').filter(Boolean); const resolved=resolvePathTokensFrom([FS],parts); if(resolved.ok && resolved.stack.at(-1).type==='dir'){ state.cwd=resolved.stack; } }
     newInputLine();
