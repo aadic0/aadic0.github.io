@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { FS, findChild, resolvePathTokensFrom, isBinaryByExt } from '../generated/filesystem.js';
+import { escapeHtml, mdToHtml, viCommand } from '../fs.js';
+
+test('root and case-insensitive nested paths', () => {
+    assert.equal(findChild(FS, 'home').name, 'Home');
+    const result = resolvePathTokensFrom([FS], ['projects', 'vectorquery.md']);
+    assert.equal(result.ok, true);
+    assert.equal(result.stack.at(-1).name, 'VectorQuery.md');
+});
+
+test('relative traversal, root boundary and immutable input stack', () => {
+    const start = [FS, findChild(FS, 'Home')];
+    const result = resolvePathTokensFrom(start, ['..', '..', '.', '', 'About']);
+    assert.deepEqual(result.stack.map(node => node.name), ['/', 'About']);
+    assert.equal(start.length, 2);
+});
+
+test('missing paths and file traversal are rejected', () => {
+    assert.equal(resolvePathTokensFrom([FS], ['missing']).missing, 'missing');
+    assert.equal(resolvePathTokensFrom([FS], ['Resume.pdf', '..']).ok, false);
+    assert.equal(resolvePathTokensFrom([], ['Home']).ok, false);
+});
+
+test('binary detection, escaping and modal command decisions', () => {
+    assert.equal(isBinaryByExt('Resume.PDF'), true);
+    assert.equal(isBinaryByExt('welcome.txt'), false);
+    assert.equal(escapeHtml('<img>'), '&lt;img&gt;');
+    assert.match(mdToHtml('# Hello'), /<h1>Hello<\/h1>/);
+    assert.equal(viCommand('q', true, false), 'warn');
+    assert.equal(viCommand('q!', true, false), 'quit');
+    assert.equal(viCommand('wq', false, true), 'readonly');
+});

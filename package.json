@@ -1,0 +1,14 @@
+{
+  "name": "aadi-terminal-portfolio",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:core": "tsc -p tsconfig.json",
+    "test:core": "node --test tests/core.test.js",
+    "check": "npm run build:core && npm run test:core"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}
