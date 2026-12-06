@@ -53,6 +53,9 @@
     .error{color:var(--danger)}
     a{color:var(--link); text-decoration:none}
     a:hover{text-decoration:underline}
+    .quick-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:13px}
+    .quick-links a{padding:6px 10px;border:1px solid var(--panel-border);background:var(--panel);border-radius:3px;text-decoration:underline}
+    .quick-links a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
     .hint{color:var(--muted); font-size:12px; margin-top:12px}
     .kbd{background:#f1f3f5; border:1px solid #b8c1c9; padding:1px 5px; border-radius:4px; font-size:12px}
     /* vi pager visuals */
@@ -73,6 +76,14 @@
       </div>
       <div class="screen" id="screen" aria-live="polite" aria-atomic="false"></div>
     </div>
+    <nav class="quick-links" aria-label="Portfolio shortcuts">
+      <a href="vi.html?p=About%2Fabout.txt">About</a>
+      <a href="vi.html?p=About%2Fexperience.md">Experience</a>
+      <a href="vi.html?p=Projects%2FVectorQuery.md">VectorQuery</a>
+      <a href="vi.html?p=Projects%2FSQL_performance.md">SQL benchmark</a>
+      <a href="resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
+      <a href="vi.html?p=Contact%2Femail.txt">Contact</a>
+    </nav>
     <div class="hint">Type <span class="kbd">help</span>. ↑/↓ for history, <span class="kbd">Tab</span> to autocomplete. In <span class="kbd">vi</span>: <span class="kbd">j</span>/<span class="kbd">k</span> scroll, <span class="kbd">g g</span> top, <span class="kbd">G</span> bottom, <span class="kbd">/</span> search, <span class="kbd">n</span>/<span class="kbd">N</span> next/prev, <span class="kbd">:q</span> quit.</div>
   </div>
 
@@ -210,6 +221,7 @@
   // Input & keybinds
   document.addEventListener('keydown',(e)=>{
     const input=document.getElementById('input');
+    if (document.activeElement?.closest('.quick-links') || (e.key === 'Tab' && e.shiftKey)) return;
     // If we lost focus (active element isn't the input), refocus and don't lose the first char
     if(state.mode==='shell' && input && document.activeElement !== input){
       if(isPrintableKey(e)){
@@ -228,8 +240,9 @@
     if(e.key==='ArrowUp'){ e.preventDefault(); if(state.history.length){ state.histIdx=Math.max(0,state.histIdx-1); input.textContent=state.history[state.histIdx]; placeCaretAtEnd(input);} return; }
     if(e.key==='ArrowDown'){ e.preventDefault(); if(state.history.length){ state.histIdx=Math.min(state.history.length,state.histIdx+1); input.textContent= state.histIdx===state.history.length?'':state.history[state.histIdx]; placeCaretAtEnd(input);} return; }
     if(e.key==='Tab'){
-      e.preventDefault();
       const parts=input.textContent.split(/\s+/);
+      if(parts.length<2)return;
+      e.preventDefault();
       const cur=state.cwd.at(-1);
       if(parts.length>=2){
         const fragment=parts.at(-1).toLowerCase();
