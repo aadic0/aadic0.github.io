@@ -14,6 +14,13 @@ def checks(page, mobile):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base)
+    shortcuts = page.get_by_role("navigation", name="Portfolio shortcuts")
+    expect(shortcuts.get_by_role("link", name="Resume (PDF)")).to_have_attribute("href", "resume.pdf")
+    page.locator("#input").press("Tab")
+    expect(shortcuts.get_by_role("link", name="About")).to_be_focused()
+    shortcuts.get_by_role("link", name="Experience").click()
+    expect(page.locator("#vi-content")).to_contain_text("IBM Db2")
+    page.goto(base)
     command(page, "test")
     expect(page.locator("#screen")).to_contain_text("15/15 passed")
     command(page, "ls")
