@@ -1,0 +1,5 @@
+I'm Aadi Chauhan, a software engineering student at the University of Calgary, graduating in June 2027.
+
+My interests are systems programming, database internals, operating systems, and performance engineering. I completed a 16-month software engineering internship on IBM Db2 in Markham, Ontario.
+
+Use vi experience.md for more about my internship, or cd Projects to explore my work.

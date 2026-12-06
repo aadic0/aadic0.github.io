@@ -1,4 +1,8 @@
 Hi, I'm Aadi.
-Systems/DB internals (C++), embedded, XR.
+Software engineering student at the University of Calgary.
+I work on C++, database engines, and low-level systems.
 I lowkey dont like web dev.
-Try: ls, cd Projects, vi Blog/hello-terminal.md, or help.
+
+Start with ls, then cd Projects.
+Use vi <file> to read a file or open Resume.pdf to see my resume.
+Type help for the available commands.
