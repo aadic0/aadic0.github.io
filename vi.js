@@ -1,3 +1,5 @@
+import { FS, resolvePathTokensFrom, isBinaryByExt } from './generated/filesystem.js';
+import { mdToHtml, viCommand } from './fs.js';
 
 const screen=document.getElementById('screen'),view=document.getElementById('vi-content'),status=document.getElementById('status'),form=document.getElementById('command'),cmd=document.getElementById('vi-cmd');
 const params=new URLSearchParams(location.search),path=(params.get('p')||'').split('/').filter(Boolean);

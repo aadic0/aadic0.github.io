@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmitOnError": true,
+    "rootDir": "src/core",
+    "outDir": "generated",
+    "lib": [
+      "ES2022"
+    ]
+  },
+  "include": [
+    "src/core/**/*.ts"
+  ]
+}
