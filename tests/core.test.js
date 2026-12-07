@@ -32,3 +32,17 @@ test('binary detection, escaping and modal command decisions', () => {
     assert.equal(viCommand('q!', true, false), 'quit');
     assert.equal(viCommand('wq', false, true), 'readonly');
 });
+
+import { completionCandidates } from '../generated/completion.js';
+
+test('completion preserves command and path semantics', () => {
+    const home = [FS, findChild(FS, 'Home')];
+    assert.deepEqual(completionCandidates('p', home), ['pwd']);
+    assert.deepEqual(completionCandidates('vi wel', home), ['vi welcome.txt']);
+    assert.deepEqual(completionCandidates('cd Pro', home), ['cd Projects']);
+    assert.deepEqual(completionCandidates('vi ~/Projects/vec', home), ['vi ~/Projects/VectorQuery.md']);
+    assert.deepEqual(completionCandidates('vi ../About/exp', home), ['vi ../About/experience.md']);
+    assert.deepEqual(completionCandidates('vi Resume.pdf/', [FS]), []);
+    assert.deepEqual(completionCandidates('cd Resume', [FS]), []);
+    assert.deepEqual(completionCandidates('open missing/', home), []);
+});
