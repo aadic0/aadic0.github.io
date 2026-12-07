@@ -1,11 +1,12 @@
+import { CommandHistory } from './generated/history.js';
 import { completionCandidates } from './generated/completion.js';
 import { FS, findChild, resolvePathTokensFrom, isBinaryByExt } from './generated/filesystem.js';
 import { escapeHtml, mdToHtml, viCommand } from './fs.js';
 
 const screen = document.getElementById('screen');
   const state = {
-    cwd: [FS], history: [], histIdx: -1,
-    mode: 'shell', historyDraft: ''
+    cwd: [FS], history: new CommandHistory(),
+    mode: 'shell'
   };
   const username='guest', hostname='aadi';
   window.addEventListener('focus',()=>focusLatestInput());
@@ -38,7 +39,7 @@ const screen = document.getElementById('screen');
         .filter(row => !row.querySelector('#input'))
         .slice(-200).map(row => row.textContent.slice(0, 4000));
       sessionStorage.setItem(sessionKey, JSON.stringify({
-        history: state.history.slice(-100), lines
+        history: state.history.snapshot(), lines
       }));
     } catch {}
   }
@@ -46,8 +47,7 @@ const screen = document.getElementById('screen');
     try {
       const saved = JSON.parse(sessionStorage.getItem(sessionKey));
       if (!saved || !Array.isArray(saved.history) || !Array.isArray(saved.lines)) return false;
-      state.history = saved.history.filter(value => typeof value === 'string').slice(-100);
-      state.histIdx = state.history.length;
+      state.history.restore(saved.history);
       for (const line of saved.lines.slice(-200)) {
         if (typeof line === 'string') printLine(escapeHtml(line.slice(0, 4000)));
       }
@@ -150,8 +150,18 @@ const screen = document.getElementById('screen');
 
     // normal shell input
     if(!input) return;
-    if(e.key==='ArrowUp'){ e.preventDefault(); if(state.history.length){ if(state.histIdx===state.history.length)state.historyDraft=input.textContent; state.histIdx=Math.max(0,state.histIdx-1); input.textContent=state.history[state.histIdx]; placeCaretAtEnd(input);} return; }
-    if(e.key==='ArrowDown'){ e.preventDefault(); if(state.history.length){ state.histIdx=Math.min(state.history.length,state.histIdx+1); input.textContent= state.histIdx===state.history.length?state.historyDraft:state.history[state.histIdx]; placeCaretAtEnd(input);} return; }
+    if(e.key==='ArrowUp'){
+      e.preventDefault();
+      input.textContent=state.history.previous(input.textContent);
+      placeCaretAtEnd(input);
+      return;
+    }
+    if(e.key==='ArrowDown'){
+      e.preventDefault();
+      input.textContent=state.history.next(input.textContent);
+      placeCaretAtEnd(input);
+      return;
+    }
     if(e.key==='Tab'){
       if (!input.textContent.trim()) return;
       const matches = completionCandidates(input.textContent, state.cwd);
@@ -173,8 +183,7 @@ const screen = document.getElementById('screen');
     e.preventDefault();
     const raw = input.textContent.trim();
     finalizeCurrentInput();
-    if(raw){ state.history.push(raw); state.history = state.history.slice(-100); state.histIdx = state.history.length; }
-    state.historyDraft='';
+    state.history.record(raw);
     handleShell(raw);
     saveSession();
     }

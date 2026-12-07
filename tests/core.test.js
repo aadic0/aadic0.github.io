@@ -46,3 +46,30 @@ test('completion preserves command and path semantics', () => {
     assert.deepEqual(completionCandidates('cd Resume', [FS]), []);
     assert.deepEqual(completionCandidates('open missing/', home), []);
 });
+
+import { CommandHistory } from '../generated/history.js';
+
+test('history restores drafts and clamps navigation', () => {
+    const history = new CommandHistory();
+    assert.equal(history.previous('draft'), 'draft');
+    history.restore(['ls', null, 'pwd']);
+    assert.equal(history.previous('draft'), 'pwd');
+    assert.equal(history.previous('pwd'), 'ls');
+    assert.equal(history.previous('ls'), 'ls');
+    assert.equal(history.next('ls'), 'pwd');
+    assert.equal(history.next('pwd'), 'draft');
+});
+
+test('history is bounded and snapshots are isolated', () => {
+    const history = new CommandHistory();
+    for (let i = 0; i < 110; i++) history.record(String(i));
+    history.record('');
+    const snapshot = history.snapshot();
+    assert.equal(snapshot.length, 100);
+    assert.equal(snapshot[0], '10');
+    snapshot.pop();
+    assert.equal(history.previous('draft'), '109');
+    history.record('new');
+    assert.equal(history.previous('fresh'), 'new');
+    assert.equal(history.next('new'), 'fresh');
+});
