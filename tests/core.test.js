@@ -73,3 +73,12 @@ test('history is bounded and snapshots are isolated', () => {
     assert.equal(history.previous('fresh'), 'new');
     assert.equal(history.next('new'), 'fresh');
 });
+
+import { parseCommand } from '../generated/parser.js';
+
+test('shell parser preserves existing whitespace and case semantics', () => {
+    assert.deepEqual(parseCommand('  vi\t Blog/hello-terminal.md  '), { base: 'vi', rest: 'Blog/hello-terminal.md' });
+    assert.deepEqual(parseCommand('   '), { base: '', rest: '' });
+    assert.deepEqual(parseCommand('LS'), { base: 'LS', rest: '' });
+    assert.deepEqual(parseCommand('vi a  b'), { base: 'vi', rest: 'a b' });
+});
