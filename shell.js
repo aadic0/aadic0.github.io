@@ -1,3 +1,4 @@
+import { parseCommand } from './generated/parser.js';
 import { CommandHistory } from './generated/history.js';
 import { completionCandidates } from './generated/completion.js';
 import { FS, findChild, resolvePathTokensFrom, isBinaryByExt } from './generated/filesystem.js';
@@ -58,7 +59,7 @@ const screen = document.getElementById('screen');
 
   // Shell
   function handleShell(cmd){
-    const [base, ...restRaw] = cmd.trim().split(/\s+/); const rest = restRaw.join(' ');
+    const { base, rest } = parseCommand(cmd);
     if(!base){ newInputLine(); return; }
     switch(base){
       case 'help':printBlock(`Available commands:\n  ls                List items\n  cd &lt;dir&gt;          Change directory (.. & absolute names supported)\n  vi &lt;file&gt;         View file content (Markdown supported)\n  clear             Clear the screen\n  open &lt;file|url&gt;   Open first URL in the file or a given URL\n  pwd               Print working directory\n  test              Run built-in checks`);break;
