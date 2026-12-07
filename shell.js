@@ -1,3 +1,4 @@
+import { completionCandidates } from './generated/completion.js';
 import { FS, findChild, resolvePathTokensFrom, isBinaryByExt } from './generated/filesystem.js';
 import { escapeHtml, mdToHtml, viCommand } from './fs.js';
 
@@ -130,24 +131,6 @@ const screen = document.getElementById('screen');
     location.href = `vi.html?p=${encodeURIComponent(abs)}&from=${encodeURIComponent(state.cwd.slice(1).map(n=>n.name).join('/'))}`;
   }
 
-  const shellCommands = ['help','ls','cd','vi','clear','open','pwd','test'];
-  function completionCandidates(raw){
-    if (!/\s/.test(raw)) return shellCommands.filter(name=>name.startsWith(raw));
-    const match = raw.match(/^\s*(cd|vi|open)\s+(\S*)$/);
-    if (!match) return [];
-    const [,command,path] = match;
-    const slash = path.lastIndexOf('/');
-    const prefix = path.slice(0,slash+1);
-    const fragment = path.slice(slash+1).toLowerCase();
-    const absolute = prefix.startsWith('/') || prefix.startsWith('~/');
-    const start = absolute || (command==='cd' && !prefix.startsWith('.')) ? [FS] : state.cwd;
-    const parent = resolvePathTokensFrom(start,prefix.replace(/^~?\//,'').split('/'));
-    if (!parent.ok) return [];
-    return (parent.stack.at(-1).children || [])
-      .filter(node=>node.name.toLowerCase().startsWith(fragment) && (command!=='cd' || node.type==='dir'))
-      .map(node=>command+' '+prefix+node.name+(node.type==='dir' && command!=='cd' ? '/' : ''));
-  }
-
   // Input & keybinds
   document.addEventListener('keydown',(e)=>{
     const input=document.getElementById('input');
@@ -171,7 +154,7 @@ const screen = document.getElementById('screen');
     if(e.key==='ArrowDown'){ e.preventDefault(); if(state.history.length){ state.histIdx=Math.min(state.history.length,state.histIdx+1); input.textContent= state.histIdx===state.history.length?state.historyDraft:state.history[state.histIdx]; placeCaretAtEnd(input);} return; }
     if(e.key==='Tab'){
       if (!input.textContent.trim()) return;
-      const matches = completionCandidates(input.textContent);
+      const matches = completionCandidates(input.textContent, state.cwd);
       if (!matches.length) return;
       e.preventDefault();
       if (matches.length===1) {
