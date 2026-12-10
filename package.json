@@ -6,9 +6,15 @@
   "scripts": {
     "build:core": "tsc -p tsconfig.json",
     "test:core": "node --test tests/core.test.js",
-    "check": "npm run build:core && npm run test:core"
+    "check": "npm run build:core && npm run test:core",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "devDependencies": {
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "vite": "6.4.1",
+    "svelte": "5.39.6",
+    "@sveltejs/vite-plugin-svelte": "5.1.1"
   }
 }

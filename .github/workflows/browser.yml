@@ -5,6 +5,8 @@ on:
     branches: [main, "portfolio/**"]
 jobs:
   browser:
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -12,7 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: git diff --exit-code -- generated/
       - uses: actions/setup-python@v5
@@ -21,3 +24,7 @@ jobs:
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/browser.py
+      - run: npm run build
+      - run: cmp resume.pdf dist/resume.pdf
+      - run: diff -r posts dist/posts
+      - run: python tests/browser.py dist

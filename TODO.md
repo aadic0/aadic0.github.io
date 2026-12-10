@@ -27,6 +27,8 @@
 ## P0 — Svelte / TypeScript migration (approved Dec 6)
 - [x] Extract shell script and migrate shared filesystem to strict TypeScript with independent core tests; keep generated JS committed for existing GitHub Pages deployment.
 - [ ] Add Vite, Svelte and dependency lockfile; introduce multi-page production build and test its output.
+  - [ ] Validate pinned build dependencies and retrieve CI-generated lockfile; commit it before merging the build bootstrap.
+  - [ ] Verify source and dist browser suites plus exact resume/content copies; leave Pages deployment unchanged.
 - [ ] Extract terminal command registry, history, parser and autocomplete into independently tested TypeScript modules.
   - [x] Extract command names and path completion; preserve existing completion behavior.
   - [x] Extract bounded command history and draft navigation.

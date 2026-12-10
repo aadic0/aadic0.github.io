@@ -1,8 +1,11 @@
 from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
+from functools import partial
+import sys
 
-server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
+directory = sys.argv[1] if len(sys.argv) > 1 else "."
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=directory))
 Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/"
 
