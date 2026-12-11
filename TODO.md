@@ -34,6 +34,8 @@
   - [x] Extract bounded command history and draft navigation.
   - [x] Extract whitespace-compatible command parser.
   - [ ] Extract command execution.
+    - [x] Extract cd and file-path decisions and URL extraction; preserve legacy root-first cd.
+    - [ ] Extract remaining command dispatch and browser effects.
 - [ ] Migrate terminal UI, then vi editor, to Svelte with feature parity.
 - [ ] Switch GitHub Pages deployment to validated build artifacts; preserve direct URLs, content and exact resume bytes.
 - [ ] Remove transitional generated JS after deployment migration.

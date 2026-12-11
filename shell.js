@@ -1,3 +1,4 @@
+import { resolveCd, resolveFilePath, extractFirstUrl } from './generated/command-paths.js';
 import { parseCommand } from './generated/parser.js';
 import { CommandHistory } from './generated/history.js';
 import { completionCandidates } from './generated/completion.js';
@@ -27,7 +28,6 @@ const screen = document.getElementById('screen');
   function newInputLine(){ finalizeCurrentInput(); const row=document.createElement('div'); row.className='line'; row.innerHTML=`${prompt()} <span id="input" contenteditable="plaintext-only" spellcheck="false" inputmode="text" autocapitalize="none" autocorrect="off" aria-label="terminal input"></span><span class="caret" aria-hidden="true"></span>`; screen.appendChild(row); placeCaretAtEnd(document.getElementById('input')); screen.scrollTop=screen.scrollHeight; }
   function finalizeCurrentInput(){ const prev = document.getElementById('input'); if(prev){ prev.removeAttribute('id'); prev.setAttribute('contenteditable','false'); const caret = prev.nextElementSibling; if(caret && caret.classList.contains('caret')) caret.remove();}}
   function placeCaretAtEnd(el){ el?.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(false); const s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
-  function extractFirstUrl(text){ const re = /https?:\/\/[^\s)"'>]+/; const m = re.exec(text||''); return m?m[0]:null; }
   function isPrintableKey(e){ return e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey; }
   function focusLatestInput(insertChar){const el=document.getElementById('input');if(!el)return false;if(document.activeElement!==el)placeCaretAtEnd(el);if(insertChar){el.textContent+=insertChar;placeCaretAtEnd(el);}return true;}
 
@@ -68,29 +68,17 @@ const screen = document.getElementById('screen');
       case 'clear': screen.innerHTML=''; break;
       case 'cd': {
         if(!rest){ state.cwd=[FS]; location.hash=''; break; }
-        const parts=rest.split('/').filter(Boolean);
-        const start=(state.cwd.length===1||/^[A-Za-z]/.test(parts[0]))?[FS]:[...state.cwd];
-        const resolved=resolvePathTokensFrom(start,parts);
-        if(!resolved.ok||resolved.stack.at(-1).type!=='dir'){ printLine(`<span class="error">cd: no such directory: ${escapeHtml(rest)}</span>`);} else { state.cwd=resolved.stack; location.hash="#"+encodeURIComponent(state.cwd.map(n=>n.name).slice(1).join('/')); }
+        const next = resolveCd(state.cwd, rest);
+        if(!next){ printLine(`<span class="error">cd: no such directory: ${escapeHtml(rest)}</span>`);} else { state.cwd=next; location.hash="#"+encodeURIComponent(state.cwd.map(n=>n.name).slice(1).join('/')); }
         break; }
       case 'vi': return openVi(rest);
 
       case 'open': {
         if(!rest){ printLine(`<span class="error">open: path or url required</span>`); break; }
 
-        // Absolute only for ~/ or / ; otherwise relative to CWD
-        let startStack = [...state.cwd];
-        let pathArg = rest.trim();
-        if (pathArg.startsWith('~/') || pathArg.startsWith('/')) {
-            startStack = [FS];
-            pathArg = pathArg.replace(/^~?\//,'');
-        }
-
-        // If it looks like a URL, open directly
+        const pathArg = rest.trim();
         if (/^https?:\/\//i.test(pathArg)) { window.open(pathArg,'_blank','noopener'); break; }
-
-        const parts = pathArg.split('/').filter(Boolean);
-        const resolved = resolvePathTokensFrom(startStack, parts);
+        const resolved = resolveFilePath(state.cwd, rest);
         const node = resolved.ok ? resolved.stack.at(-1) : null;
 
         if(node?.type==='file'){
@@ -112,16 +100,7 @@ const screen = document.getElementById('screen');
   async function openVi(arg){
     if(!arg){ printLine(`<span class="error">vi: file name required</span>`); newInputLine(); return; }
 
-    // Resolve path: relative by default; absolute only for ~/ or /
-    let startStack = [...state.cwd];
-    let pathArg = arg.trim();
-    if (pathArg.startsWith('~/') || pathArg.startsWith('/')) {
-      startStack = [FS];
-      pathArg = pathArg.replace(/^~?\//,'');
-    }
-
-    const parts = pathArg.split('/').filter(Boolean);
-    const resolved = resolvePathTokensFrom(startStack, parts);
+    const resolved = resolveFilePath(state.cwd, arg);
     const node = resolved.ok ? resolved.stack.at(-1) : null;
 
     if(!node){ printLine(`<span class="error">vi: ${escapeHtml(arg)}: No such file</span>`); newInputLine(); return; }

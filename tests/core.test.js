@@ -82,3 +82,25 @@ test('shell parser preserves existing whitespace and case semantics', () => {
     assert.deepEqual(parseCommand('LS'), { base: 'LS', rest: '' });
     assert.deepEqual(parseCommand('vi a  b'), { base: 'vi', rest: 'a b' });
 });
+
+import { resolveCd, resolveFilePath, extractFirstUrl } from '../generated/command-paths.js';
+
+test('cd retains root-first alphabetic shortcuts and relative parent traversal', () => {
+    const home = [FS, findChild(FS, 'Home')];
+    assert.deepEqual(resolveCd(home, 'Projects').map(n => n.name), ['/', 'Projects']);
+    assert.deepEqual(resolveCd(home, '..'), [FS]);
+    assert.deepEqual(resolveCd(home, ''), [FS]);
+    assert.equal(resolveCd(home, 'Resume.pdf'), null);
+    assert.equal(resolveCd(home, 'missing'), null);
+    assert.equal(home.length, 2);
+});
+
+test('vi and open retain relative and absolute file resolution', () => {
+    const home = [FS, findChild(FS, 'Home')];
+    assert.equal(resolveFilePath(home, 'welcome.txt').stack.at(-1).name, 'welcome.txt');
+    assert.equal(resolveFilePath(home, '~/Resume.pdf').stack.at(-1).name, 'Resume.pdf');
+    assert.equal(resolveFilePath(home, '/Resume.pdf').stack.at(-1).name, 'Resume.pdf');
+    assert.equal(resolveFilePath(home, 'Resume.pdf').ok, false);
+    assert.equal(extractFirstUrl('link (https://example.com/x)'), 'https://example.com/x');
+    assert.equal(extractFirstUrl(), null);
+});
