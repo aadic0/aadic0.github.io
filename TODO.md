@@ -29,13 +29,13 @@
 - [x] Add Vite, Svelte and dependency lockfile; introduce multi-page production build and test its output.
   - [x] Validate pinned build dependencies and retrieve CI-generated lockfile; commit it before merging the build bootstrap.
   - [x] Verify source and dist browser suites plus exact resume/content copies; leave Pages deployment unchanged.
-- [ ] Extract terminal command registry, history, parser and autocomplete into independently tested TypeScript modules.
+- [x] Extract terminal command registry, history, parser and autocomplete into independently tested TypeScript modules.
   - [x] Extract command names and path completion; preserve existing completion behavior.
   - [x] Extract bounded command history and draft navigation.
   - [x] Extract whitespace-compatible command parser.
-  - [ ] Extract command execution.
+  - [x] Extract command execution.
     - [x] Extract cd and file-path decisions and URL extraction; preserve legacy root-first cd.
-    - [ ] Extract remaining command dispatch and browser effects.
+    - [x] Extract remaining command dispatch and browser effects.
 - [ ] Migrate terminal UI, then vi editor, to Svelte with feature parity.
 - [ ] Switch GitHub Pages deployment to validated build artifacts; preserve direct URLs, content and exact resume bytes.
 - [ ] Remove transitional generated JS after deployment migration.
