@@ -58,7 +58,10 @@ function runCommand(raw){
   switch(viCommand(raw,dirty(),state.binary)){
     case 'quit':quit();return;
     case 'warn':message('No write since last change (use :q!)');return;
-    case 'save':if(saveBuffer())quit();return;
+    case 'save':
+      // Let the browser process the download before leaving the document.
+      if(saveBuffer())setTimeout(quit,250);
+      return;
     case 'readonly':message('File is read-only');return;
     case 'cancel':updateStatus();return;
     default:message(':'+raw+' not recognized (use :q, :q!, or :wq)');

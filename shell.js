@@ -1,5 +1,5 @@
-import { resolveCd, resolveFilePath, extractFirstUrl } from './generated/command-paths.js';
-import { parseCommand } from './generated/parser.js';
+import { extractFirstUrl } from './generated/command-paths.js';
+import { dispatchCommand } from './generated/dispatch.js';
 import { CommandHistory } from './generated/history.js';
 import { completionCandidates } from './generated/completion.js';
 import { FS, findChild, resolvePathTokensFrom, isBinaryByExt } from './generated/filesystem.js';
@@ -59,56 +59,24 @@ const screen = document.getElementById('screen');
 
   // Shell
   function handleShell(cmd){
-    const { base, rest } = parseCommand(cmd);
-    if(!base){ newInputLine(); return; }
-    switch(base){
-      case 'help':printBlock(`Available commands:\n  ls                List items\n  cd &lt;dir&gt;          Change directory (.. & absolute names supported)\n  vi &lt;file&gt;         View file content (Markdown supported)\n  clear             Clear the screen\n  open &lt;file|url&gt;   Open first URL in the file or a given URL\n  pwd               Print working directory\n  test              Run built-in checks`);break;
-      case 'ls': printLine(list(state.cwd.at(-1))); break;
+    const effect = dispatchCommand(cmd, state.cwd);
+    switch(effect.kind){
+      case 'prompt': break;
+      case 'help': printBlock(`Available commands:\n  ls                List items\n  cd &lt;dir&gt;          Change directory (.. & absolute names supported)\n  vi &lt;file&gt;         View file content (Markdown supported)\n  clear             Clear the screen\n  open &lt;file|url&gt;   Open first URL in the file or a given URL\n  pwd               Print working directory\n  test              Run built-in checks`); break;
+      case 'list': printLine(list(state.cwd.at(-1))); break;
       case 'pwd': printLine(getCwdPath()); break;
       case 'clear': screen.innerHTML=''; break;
-      case 'cd': {
-        if(!rest){ state.cwd=[FS]; location.hash=''; break; }
-        const next = resolveCd(state.cwd, rest);
-        if(!next){ printLine(`<span class="error">cd: no such directory: ${escapeHtml(rest)}</span>`);} else { state.cwd=next; location.hash="#"+encodeURIComponent(state.cwd.map(n=>n.name).slice(1).join('/')); }
-        break; }
-      case 'vi': return openVi(rest);
-
-      case 'open': {
-        if(!rest){ printLine(`<span class="error">open: path or url required</span>`); break; }
-
-        const pathArg = rest.trim();
-        if (/^https?:\/\//i.test(pathArg)) { window.open(pathArg,'_blank','noopener'); break; }
-        const resolved = resolveFilePath(state.cwd, rest);
-        const node = resolved.ok ? resolved.stack.at(-1) : null;
-
-        if(node?.type==='file'){
-            const url = node.url || node.href || extractFirstUrl(node.content);
-            if(url){ window.open(url,'_blank','noopener'); printLine(`Opened: ${escapeHtml(url)}`); }
-            else { printLine(`<span class="error">open: no URL in file</span>`); }
-        } else {
-            printLine(`<span class="error">open: not a file or URL</span>`);
-        }
-        break; }
-
+      case 'cd': state.cwd=effect.cwd; location.hash=effect.hash; break;
+      case 'navigate': location.href=effect.href; return;
+      case 'open':
+        window.open(effect.url,'_blank','noopener');
+        if(effect.announce) printLine(`Opened: ${escapeHtml(effect.url)}`);
+        break;
+      case 'error': printLine(`<span class="error">${escapeHtml(effect.message)}</span>`); break;
+      case 'unknown': printLine(`<span class="error">Command not found:</span> ${escapeHtml(effect.command)}. Type <span class="file">help</span>.`); break;
       case 'test': runTests(); break;
-      default: printLine(`<span class="error">Command not found:</span> ${escapeHtml(base)}. Type <span class="file">help</span>.`);
     }
     newInputLine();
-  }
-
-  // Open the separate vi page
-  async function openVi(arg){
-    if(!arg){ printLine(`<span class="error">vi: file name required</span>`); newInputLine(); return; }
-
-    const resolved = resolveFilePath(state.cwd, arg);
-    const node = resolved.ok ? resolved.stack.at(-1) : null;
-
-    if(!node){ printLine(`<span class="error">vi: ${escapeHtml(arg)}: No such file</span>`); newInputLine(); return; }
-    if(node.type==='dir'){ printLine(`<span class="error">vi: ${escapeHtml(arg)}: Is a directory</span>`); newInputLine(); return; }
-
-    // Compute an absolute, ~-less path for the viewer page
-    const abs = resolved.stack.map(n => n.name).slice(1).join('/'); // e.g., "Home/welcome.txt"
-    location.href = `vi.html?p=${encodeURIComponent(abs)}&from=${encodeURIComponent(state.cwd.slice(1).map(n=>n.name).join('/'))}`;
   }
 
   // Input & keybinds

@@ -104,3 +104,25 @@ test('vi and open retain relative and absolute file resolution', () => {
     assert.equal(extractFirstUrl('link (https://example.com/x)'), 'https://example.com/x');
     assert.equal(extractFirstUrl(), null);
 });
+
+import { dispatchCommand } from '../generated/dispatch.js';
+
+test('dispatch preserves navigation and open effects', () => {
+    const home = [FS, findChild(FS, 'Home')];
+    assert.deepEqual(dispatchCommand('cd Projects', home), { kind: 'cd', cwd: [FS, findChild(FS, 'Projects')], hash: '#Projects' });
+    assert.deepEqual(dispatchCommand('cd', home), { kind: 'cd', cwd: [FS], hash: '' });
+    assert.deepEqual(dispatchCommand('vi welcome.txt', home), { kind: 'navigate', href: 'vi.html?p=Home%2Fwelcome.txt&from=Home' });
+    assert.deepEqual(dispatchCommand('open ~/Resume.pdf', home), { kind: 'open', url: 'resume.pdf', announce: true });
+    assert.deepEqual(dispatchCommand('open HTTPS://example.com', home), { kind: 'open', url: 'HTTPS://example.com', announce: false });
+    assert.equal(home.length, 2);
+});
+
+test('dispatch preserves errors and simple commands', () => {
+    assert.deepEqual(dispatchCommand('vi Home', [FS]), { kind: 'error', message: 'vi: Home: Is a directory' });
+    assert.deepEqual(dispatchCommand('vi missing', [FS]), { kind: 'error', message: 'vi: missing: No such file' });
+    assert.deepEqual(dispatchCommand('open Contact/email.txt', [FS]), { kind: 'error', message: 'open: no URL in file' });
+    assert.deepEqual(dispatchCommand('LS', [FS]), { kind: 'unknown', command: 'LS' });
+    for (const [raw, kind] of [['', 'prompt'], ['ls', 'list'], ['pwd', 'pwd'], ['clear', 'clear'], ['help', 'help'], ['test', 'test']]) {
+        assert.deepEqual(dispatchCommand(raw, [FS]), { kind });
+    }
+});
