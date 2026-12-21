@@ -9,6 +9,16 @@ export default defineConfig({
     plugins: [
         svelte(),
         {
+            name: 'svelte-terminal-entry',
+            transformIndexHtml: {
+                order: 'pre',
+                handler(html, ctx) {
+                    if (!ctx.filename.endsWith('index.html')) return html;
+                    return html.replace(/<body>[\s\S]*?<\/body>/, '<body><div id="terminal-root"></div><script type="module" src="./terminal-entry.js"></script></body>');
+                }
+            }
+        },
+        {
             name: 'copy-portfolio-content',
             closeBundle() {
                 cpSync('posts', 'dist/posts', { recursive: true });
