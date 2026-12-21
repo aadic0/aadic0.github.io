@@ -23,7 +23,8 @@ const screen = document.getElementById('screen');
   function prompt(){ return `<span class="prompt">${username}@${hostname}</span>:<span class="path">${getCwdPath()}</span>$`; }
   function getCwdPath(){ const names = state.cwd.map(n=>n.name).filter((_,i)=>i>0); return `~/${names.join('/')}`.replace(/\/+$/, ''); }
   function list(dir){ return (dir.children||[]).map(c=> c.type==='dir'?`<span class="dir">${c.name}</span>`:`<span class="file">${c.name}</span>`).join('  '); }
-  function printLine(html){ const el=document.createElement('div'); el.className='line'; el.innerHTML=html; screen.appendChild(el); screen.scrollTop=screen.scrollHeight; }
+  function appendOutput(value, { plain = false, before = null } = {}){ const row=document.createElement('div'); row.className='line'; if(plain) row.textContent=value; else row.innerHTML=value; screen.insertBefore(row,before); screen.scrollTop=screen.scrollHeight; }
+  function printLine(html){ appendOutput(html); }
   function printBlock(text){ text.split('\n').forEach(l=>printLine(l)); }
   function newInputLine(){ finalizeCurrentInput(); const row=document.createElement('div'); row.className='line'; row.innerHTML=`${prompt()} <span id="input" contenteditable="plaintext-only" spellcheck="false" inputmode="text" autocapitalize="none" autocorrect="off" aria-label="terminal input"></span><span class="caret" aria-hidden="true"></span>`; screen.appendChild(row); placeCaretAtEnd(document.getElementById('input')); screen.scrollTop=screen.scrollHeight; }
   function finalizeCurrentInput(){ const prev = document.getElementById('input'); if(prev){ prev.removeAttribute('id'); prev.setAttribute('contenteditable','false'); const caret = prev.nextElementSibling; if(caret && caret.classList.contains('caret')) caret.remove();}}
@@ -119,11 +120,7 @@ const screen = document.getElementById('screen');
         input.textContent=matches[0];
         placeCaretAtEnd(input);
       } else {
-        const row=document.createElement('div');
-        row.className='line';
-        row.textContent=matches.join('  ');
-        screen.insertBefore(row,input.parentElement);
-        screen.scrollTop=screen.scrollHeight;
+        appendOutput(matches.join('  '), { plain: true, before: input.parentElement });
       }
       return;
     }
