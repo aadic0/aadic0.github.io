@@ -37,7 +37,8 @@
     - [x] Extract cd and file-path decisions and URL extraction; preserve legacy root-first cd.
     - [x] Extract remaining command dispatch and browser effects.
 - [ ] Migrate terminal UI, then vi editor, to Svelte with feature parity.
-  - [ ] Validate Svelte window mount in Vite output (legacy shell retains input and scrollback ownership).
+  - [x] Validate Svelte window mount in Vite output (legacy shell retains input and scrollback ownership).
+  - [x] Centralize output row insertion (HTML output and plain-text completion candidates) ahead of component ownership.
   - [ ] Migrate interactive terminal rows and input ownership; then migrate viewer.
 - [ ] Switch GitHub Pages deployment to validated build artifacts; preserve direct URLs, content and exact resume bytes.
 - [ ] Remove transitional generated JS after deployment migration.
